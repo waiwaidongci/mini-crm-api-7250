@@ -10,12 +10,12 @@ func TestNormalizeTagIDsDoesNotAliasCallerSlice(t *testing.T) {
 	wantInput := []int64{3, 1, 2, 1}
 	wantResult := []int64{1, 2, 3}
 
-	result := normalizeTagIDs(input)
+	result := NormalizeTagIDs(input)
 	if !reflect.DeepEqual(input, wantInput) {
 		t.Fatalf("input was mutated: got %v, want %v", input, wantInput)
 	}
 	if !reflect.DeepEqual(result, wantResult) {
-		t.Fatalf("normalizeTagIDs() = %v, want %v", result, wantResult)
+		t.Fatalf("NormalizeTagIDs() = %v, want %v", result, wantResult)
 	}
 
 	result[0] = 99

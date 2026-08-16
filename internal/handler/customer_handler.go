@@ -84,7 +84,7 @@ func (h *Handler) CreateCustomer(c *gin.Context) {
 		Name:    req.Name,
 		StageID: req.StageID,
 		OwnerID: req.OwnerID,
-		TagIDs:  req.TagIDs,
+		TagIDs:  service.NormalizeTagIDs(req.TagIDs),
 	})
 	if err != nil {
 		httputil.ServiceError(c, err)
@@ -123,7 +123,7 @@ func (h *Handler) UpdateCustomer(c *gin.Context) {
 	customer, err := h.Customers.Update(c.Request.Context(), currentUser(c), id, service.UpdateCustomerInput{
 		Name:    req.Name,
 		StageID: req.StageID,
-		TagIDs:  req.TagIDs,
+		TagIDs:  service.NormalizeTagIDs(req.TagIDs),
 	})
 	if err != nil {
 		httputil.ServiceError(c, err)
