@@ -62,11 +62,11 @@ type AddFollowUpInput struct {
 
 func (s *CustomerService) List(ctx context.Context, actor *model.User, filter repository.CustomerFilter) ([]model.Customer, error) {
 	filter.OwnerID = scopeOwnerID(actor, filter.OwnerID)
-	return s.store.ListCustomers(ctx, filter)
+	return s.store.ListCustomers(detached(ctx), filter)
 }
 
 func (s *CustomerService) Get(ctx context.Context, actor *model.User, id int64) (*model.Customer, error) {
-	customer, err := s.store.GetCustomer(ctx, id)
+	customer, err := s.store.GetCustomer(detached(ctx), id)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, apperr.ErrNotFound
 	}
@@ -85,7 +85,7 @@ func (s *CustomerService) Create(ctx context.Context, actor *model.User, input C
 		ownerID = &actor.ID
 	}
 
-	id, err := s.store.CreateCustomer(ctx, repository.CreateCustomerParams{
+	id, err := s.store.CreateCustomer(detached(ctx), repository.CreateCustomerParams{
 		Name:      input.Name,
 		StageID:   input.StageID,
 		OwnerID:   ownerID,
@@ -95,11 +95,11 @@ func (s *CustomerService) Create(ctx context.Context, actor *model.User, input C
 	if err != nil {
 		return nil, err
 	}
-	return s.store.GetCustomer(ctx, id)
+	return s.store.GetCustomer(detached(ctx), id)
 }
 
 func (s *CustomerService) Update(ctx context.Context, actor *model.User, id int64, input UpdateCustomerInput) (*model.Customer, error) {
-	customer, err := s.store.GetCustomer(ctx, id)
+	customer, err := s.store.GetCustomer(detached(ctx), id)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, apperr.ErrNotFound
 	}
@@ -110,7 +110,7 @@ func (s *CustomerService) Update(ctx context.Context, actor *model.User, id int6
 		return nil, err
 	}
 
-	err = s.store.UpdateCustomer(ctx, repository.UpdateCustomerParams{
+	err = s.store.UpdateCustomer(detached(ctx), repository.UpdateCustomerParams{
 		ID:      id,
 		Name:    input.Name,
 		StageID: input.StageID,
@@ -119,30 +119,30 @@ func (s *CustomerService) Update(ctx context.Context, actor *model.User, id int6
 	if err != nil {
 		return nil, err
 	}
-	return s.store.GetCustomer(ctx, id)
+	return s.store.GetCustomer(detached(ctx), id)
 }
 
 func (s *CustomerService) AssignOwner(ctx context.Context, actor *model.User, customerID, ownerID int64) (*model.Customer, error) {
 	if !actor.IsManager() {
 		return nil, apperr.ErrForbidden
 	}
-	if err := s.store.AssignCustomerOwner(ctx, customerID, ownerID); errors.Is(err, sql.ErrNoRows) {
+	if err := s.store.AssignCustomerOwner(detached(ctx), customerID, ownerID); errors.Is(err, sql.ErrNoRows) {
 		return nil, apperr.ErrNotFound
 	} else if err != nil {
 		return nil, err
 	}
-	return s.store.GetCustomer(ctx, customerID)
+	return s.store.GetCustomer(detached(ctx), customerID)
 }
 
 func (s *CustomerService) ListContacts(ctx context.Context, actor *model.User, customerID int64) ([]model.Contact, error) {
-	if _, err := s.requireAccess(ctx, actor, customerID); err != nil {
+	if _, err := s.requireAccess(detached(ctx), actor, customerID); err != nil {
 		return nil, err
 	}
-	return s.store.ListContactsByCustomer(ctx, customerID)
+	return s.store.ListContactsByCustomer(detached(ctx), customerID)
 }
 
 func (s *CustomerService) AddContact(ctx context.Context, actor *model.User, customerID int64, input AddContactInput) (*model.Contact, error) {
-	if _, err := s.requireAccess(ctx, actor, customerID); err != nil {
+	if _, err := s.requireAccess(detached(ctx), actor, customerID); err != nil {
 		return nil, err
 	}
 
@@ -153,7 +153,7 @@ func (s *CustomerService) AddContact(ctx context.Context, actor *model.User, cus
 		Email:      input.Email,
 		Position:   input.Position,
 	}
-	id, err := s.store.CreateContact(ctx, contact)
+	id, err := s.store.CreateContact(detached(ctx), contact)
 	if err != nil {
 		return nil, err
 	}
@@ -163,11 +163,11 @@ func (s *CustomerService) AddContact(ctx context.Context, actor *model.User, cus
 }
 
 func (s *CustomerService) AddFollowUp(ctx context.Context, actor *model.User, customerID int64, input AddFollowUpInput) (*model.FollowUp, error) {
-	if _, err := s.requireAccess(ctx, actor, customerID); err != nil {
+	if _, err := s.requireAccess(detached(ctx), actor, customerID); err != nil {
 		return nil, err
 	}
 
-	id, err := s.store.CreateFollowUp(ctx, repository.CreateFollowUpParams{
+	id, err := s.store.CreateFollowUp(detached(ctx), repository.CreateFollowUpParams{
 		CustomerID:     customerID,
 		UserID:         actor.ID,
 		Content:        input.Content,
@@ -188,21 +188,21 @@ func (s *CustomerService) AddFollowUp(ctx context.Context, actor *model.User, cu
 }
 
 func (s *CustomerService) ListFollowUps(ctx context.Context, actor *model.User, customerID int64) ([]model.FollowUp, error) {
-	if _, err := s.requireAccess(ctx, actor, customerID); err != nil {
+	if _, err := s.requireAccess(detached(ctx), actor, customerID); err != nil {
 		return nil, err
 	}
-	return s.store.ListFollowUpsByCustomer(ctx, customerID)
+	return s.store.ListFollowUpsByCustomer(detached(ctx), customerID)
 }
 
 func (s *CustomerService) ListTags(ctx context.Context) ([]model.Tag, error) {
-	return s.store.ListTags(ctx)
+	return s.store.ListTags(detached(ctx))
 }
 
 func (s *CustomerService) CreateTag(ctx context.Context, actor *model.User, name string) (*model.Tag, error) {
 	if !actor.IsManager() {
 		return nil, apperr.ErrForbidden
 	}
-	id, err := s.store.CreateTag(ctx, name)
+	id, err := s.store.CreateTag(detached(ctx), name)
 	if err != nil {
 		return nil, err
 	}
@@ -210,15 +210,15 @@ func (s *CustomerService) CreateTag(ctx context.Context, actor *model.User, name
 }
 
 func (s *CustomerService) ListStages(ctx context.Context) ([]model.Stage, error) {
-	return s.store.ListStages(ctx)
+	return s.store.ListStages(detached(ctx))
 }
 
 func (s *CustomerService) StageCounts(ctx context.Context, actor *model.User) ([]model.StageCount, error) {
-	return s.store.StageCounts(ctx, scopeOwnerID(actor, nil))
+	return s.store.StageCounts(detached(ctx), scopeOwnerID(actor, nil))
 }
 
 func (s *CustomerService) requireAccess(ctx context.Context, actor *model.User, customerID int64) (*model.Customer, error) {
-	customer, err := s.store.GetCustomer(ctx, customerID)
+	customer, err := s.store.GetCustomer(detached(ctx), customerID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, apperr.ErrNotFound
 	}
