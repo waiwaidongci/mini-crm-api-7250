@@ -90,7 +90,7 @@ func (s *CustomerService) Create(ctx context.Context, actor *model.User, input C
 		StageID:   input.StageID,
 		OwnerID:   ownerID,
 		CreatedBy: actor.ID,
-		TagIDs:    input.TagIDs,
+		TagIDs:    normalizeTagIDs(input.TagIDs),
 	})
 	if err != nil {
 		return nil, err
@@ -114,7 +114,7 @@ func (s *CustomerService) Update(ctx context.Context, actor *model.User, id int6
 		ID:      id,
 		Name:    input.Name,
 		StageID: input.StageID,
-		TagIDs:  input.TagIDs,
+		TagIDs:  normalizeTagIDs(input.TagIDs),
 	})
 	if err != nil {
 		return nil, err
