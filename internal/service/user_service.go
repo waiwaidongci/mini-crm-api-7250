@@ -24,5 +24,6 @@ func (s *UserService) List(ctx context.Context, actor *model.User) ([]model.User
 	if !actor.IsManager() {
 		return nil, apperr.ErrForbidden
 	}
-	return s.store.ListUsers(ctx)
+	users, err := s.store.ListUsers(ctx)
+	return users, normalizeDBError(err)
 }

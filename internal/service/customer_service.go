@@ -67,6 +67,7 @@ func (s *CustomerService) List(ctx context.Context, actor *model.User, filter re
 
 func (s *CustomerService) Get(ctx context.Context, actor *model.User, id int64) (*model.Customer, error) {
 	customer, err := s.store.GetCustomer(ctx, id)
+	err = normalizeDBError(err)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, apperr.ErrNotFound
 	}
@@ -100,6 +101,7 @@ func (s *CustomerService) Create(ctx context.Context, actor *model.User, input C
 
 func (s *CustomerService) Update(ctx context.Context, actor *model.User, id int64, input UpdateCustomerInput) (*model.Customer, error) {
 	customer, err := s.store.GetCustomer(ctx, id)
+	err = normalizeDBError(err)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, apperr.ErrNotFound
 	}
@@ -219,6 +221,7 @@ func (s *CustomerService) StageCounts(ctx context.Context, actor *model.User) ([
 
 func (s *CustomerService) requireAccess(ctx context.Context, actor *model.User, customerID int64) (*model.Customer, error) {
 	customer, err := s.store.GetCustomer(ctx, customerID)
+	err = normalizeDBError(err)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, apperr.ErrNotFound
 	}
