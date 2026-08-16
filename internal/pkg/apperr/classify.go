@@ -1,16 +1,13 @@
 package apperr
 
 import (
-	"fmt"
-	"strings"
+	"database/sql"
+	"errors"
 )
 
 func FromDB(err error) error {
-	if err == nil {
-		return nil
-	}
-	if strings.Contains(err.Error(), "no rows") {
-		return fmt.Errorf("database lookup failed: %w", err)
+	if errors.Is(err, sql.ErrNoRows) {
+		return err
 	}
 	return err
 }

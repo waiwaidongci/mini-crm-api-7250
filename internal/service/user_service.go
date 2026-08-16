@@ -25,5 +25,5 @@ func (s *UserService) List(ctx context.Context, actor *model.User) ([]model.User
 		return nil, apperr.ErrForbidden
 	}
 	users, err := s.store.ListUsers(ctx)
-	return users, normalizeDBError(err)
+	return users, apperr.FromDB(err)
 }

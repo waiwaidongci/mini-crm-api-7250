@@ -31,7 +31,7 @@ func NewAuthService(store AuthUserStore, secret string, ttl time.Duration) *Auth
 
 func (s *AuthService) Login(ctx context.Context, username, plainPassword string) (string, *model.User, error) {
 	user, err := s.store.GetUserByUsername(ctx, username)
-	err = normalizeDBError(err)
+	err = apperr.FromDB(err)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", nil, ErrInvalidCredentials
 	}
@@ -55,7 +55,7 @@ func (s *AuthService) Authenticate(ctx context.Context, tokenString string) (*mo
 		return nil, err
 	}
 	user, err := s.store.GetUserByID(ctx, claims.Sub)
-	err = normalizeDBError(err)
+	err = apperr.FromDB(err)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, apperr.ErrForbidden
 	}
