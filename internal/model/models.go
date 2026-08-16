@@ -77,3 +77,12 @@ type StageCount struct {
 	StageName string `json:"stage_name"`
 	Count     int64  `json:"count"`
 }
+
+func CloneStageCounts(in []StageCount) []StageCount {
+	if in == nil {
+		return nil
+	}
+	out := make([]StageCount, len(in))
+	copy(out, in)
+	return out
+}

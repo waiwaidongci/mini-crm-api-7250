@@ -3,8 +3,6 @@ package repository
 import (
 	"database/sql"
 	"time"
-
-	"mini-crm-api/internal/model"
 )
 
 type Repository struct {
@@ -13,10 +11,7 @@ type Repository struct {
 }
 
 func New(db *sql.DB) *Repository {
-	return &Repository{
-		db:         db,
-		statsCache: &stageCountCache{entries: map[string][]model.StageCount{}},
-	}
+	return &Repository{db: db, statsCache: newStageCountCache()}
 }
 
 type CustomerFilter struct {

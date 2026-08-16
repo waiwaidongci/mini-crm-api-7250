@@ -7,19 +7,28 @@ import (
 )
 
 type stageCountCache struct {
-	mu      sync.RWMutex
+	mu      sync.Mutex
 	entries map[string][]model.StageCount
 }
 
+func newStageCountCache() *stageCountCache {
+	return &stageCountCache{entries: map[string][]model.StageCount{}}
+}
+
 func (c *stageCountCache) get(key string) ([]model.StageCount, bool) {
-	c.mu.RLock()
-	defer c.mu.RUnlock()
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
 	counts, ok := c.entries[key]
-	return counts, ok
+	if !ok {
+		return nil, false
+	}
+	return model.CloneStageCounts(counts), true
 }
 
 func (c *stageCountCache) set(key string, counts []model.StageCount) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	c.entries[key] = counts
+
+	c.entries[key] = model.CloneStageCounts(counts)
 }

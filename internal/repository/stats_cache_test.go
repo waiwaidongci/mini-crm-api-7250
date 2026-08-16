@@ -8,7 +8,7 @@ import (
 )
 
 func TestStageCountCacheConcurrentAccess(t *testing.T) {
-	cache := &stageCountCache{entries: map[string][]model.StageCount{}}
+	cache := newStageCountCache()
 	const workers = 24
 
 	var wg sync.WaitGroup
