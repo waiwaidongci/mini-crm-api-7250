@@ -52,16 +52,8 @@ func Run(ctx context.Context, db *sql.DB, dir string) error {
 			return fmt.Errorf("begin migration %s: %w", version, err)
 		}
 
-		if _, err := tx.ExecContext(ctx, string(content)); err != nil {
-			_ = tx.Rollback()
+		if err := applyMigration(ctx, tx, string(content), version); err != nil {
 			return fmt.Errorf("apply migration %s: %w", version, err)
-		}
-		if _, err := tx.ExecContext(ctx, `INSERT INTO schema_migrations (version) VALUES ($1)`, version); err != nil {
-			_ = tx.Rollback()
-			return fmt.Errorf("record migration %s: %w", version, err)
-		}
-		if err := tx.Commit(); err != nil {
-			return fmt.Errorf("commit migration %s: %w", version, err)
 		}
 	}
 
