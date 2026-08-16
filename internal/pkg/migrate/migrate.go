@@ -33,7 +33,7 @@ func Run(ctx context.Context, db *sql.DB, dir string) error {
 	sort.Strings(names)
 
 	for _, name := range names {
-		version := strings.TrimSuffix(name, ".sql")
+		version := migrationVersion(name)
 		var applied bool
 		if err := db.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM schema_migrations WHERE version = $1)`, version).Scan(&applied); err != nil {
 			return fmt.Errorf("check migration %s: %w", version, err)
